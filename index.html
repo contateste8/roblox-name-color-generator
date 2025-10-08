@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    background: #0d1117;
+    color: white;
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .container {
+    background: #161b22;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.05);
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  section {
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: -10px;
+    color: #c9d1d9;
+  }
+  .generated-name {
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 12px;
+    text-align: center;
+    background: #0d1117;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); /* contorno do Roblox */
+  }
+  input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    background: #0d1117;
+    color: white;
+    font-size: 1rem;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 10px;
+  }
+  button {
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    transition: 0.2s;
+  }
+  button:hover {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+  #copyButton {
+    background: rgb(49, 86, 255);
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <section>Nome gerado com a cor</section>
+    <div class="generated-name" id="nameColorDisplay">Nomes gerados aparecerão aqui</div>
+    <button id="copyButton">Copiar Nome</button>
+
+    <section>Inserir nome</section>
+    <input type="text" id="nameInput" placeholder="Digite um nome customizado" oninput="showColor()">
+
+    <section>Gerar nome aleatório com a cor desejada</section>
+    <div class="buttons" id="colorButtons"></div>
+  </div>
+
+  <script>
+    const colors = [
+      "rgb(253, 41, 67)",
+      "rgb(1, 162, 255)",
+      "rgb(2, 184, 87)",
+      "rgb(180, 128, 255)",
+      "rgb(218, 133, 65)",
+      "rgb(245, 205, 48)",
+      "rgb(232, 186, 200)",
+      "rgb(215, 197, 154)"
+    ];
+
+    const names = [
+      "Vermelho", "Azul", "Verde", "Violeta",
+      "Laranja", "Amarelo", "Rosa", "Bege"
+    ];
+
+    const buttons = document.getElementById("colorButtons");
+    const display = document.getElementById("nameColorDisplay");
+    const input = document.getElementById("nameInput");
+    const copyButton = document.getElementById("copyButton");
+
+    function getNameValue(pName) {
+      let value = 0;
+      const len = pName.length;
+      for (let i = 0; i < len; i++) {
+        let c = pName.charCodeAt(i);
+        let reverseIndex = len - i;
+        if (len % 2 === 1) reverseIndex--;
+        if (reverseIndex % 4 >= 2) c = -c;
+        value += c;
+      }
+      return value;
+    }
+
+    function computeNameColor(pName) {
+      if (!pName) return "#444";
+      const value = getNameValue(pName);
+      const idx = (value % colors.length + colors.length) % colors.length;
+      return colors[idx];
+    }
+
+    function showColor() {
+      const name = input.value.trim();
+      const color = computeNameColor(name);
+      display.textContent = name || "Nomes gerados aparecerão aqui";
+      display.style.color = color;
+    }
+
+    function randomNameForColor(colorIndex) {
+      let name;
+      do {
+        name = Math.random().toString(36).substring(2, 9);
+      } while (computeNameColor(name) !== colors[colorIndex]);
+      return name;
+    }
+
+    colors.forEach((color, index) => {
+      const btn = document.createElement("button");
+      btn.textContent = names[index];
+      btn.style.background = color;
+      btn.onclick = () => {
+        const randomName = randomNameForColor(index);
+        display.textContent = randomName;
+        display.style.color = color;
+      };
+      buttons.appendChild(btn);
+    });
+
+    copyButton.addEventListener("click", () => {
+      const name = display.textContent.trim();
+      if (name && name !== "Nomes gerados aparecerão aqui") {
+        navigator.clipboard.writeText(name);
+        copyButton.textContent = "Nome gerado copiado";
+        setTimeout(() => (copyButton.textContent = "Copiar Nome"), 1200);
+      }
+    });
+
+    showColor();
+  </script>
+</body>
+</html>
